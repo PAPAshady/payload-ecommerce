@@ -5,13 +5,22 @@ import SeedService from "./index";
 
 // pnpm tsx  seed/run.ts
 export const resetDb = async () => {
-  const { execSync } = await import("node:child_process");
+  const { spawnSync } = await import("node:child_process");
 
-  execSync("yes | payload migrate:fresh", {
-    stdio: "inherit",
-    env: process.env,
-    shell: process.platform === "win32" ? "cmd.exe" : "/bin/sh",
-  });
+  const result = spawnSync(
+    "pnpm",
+    ["exec", "payload", "migrate:fresh"],
+    {
+      stdio: ["pipe", "inherit", "inherit"],
+      env: process.env,
+      input: "yes\n",
+      shell: process.platform === "win32",
+    }
+  );
+
+  if (result.status !== 0) {
+    throw new Error("Database reset failed");
+  }
 };
 
 async function run() {
